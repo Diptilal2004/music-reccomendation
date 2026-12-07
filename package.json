@@ -1,0 +1,20 @@
+{
+  "name": "music-reco",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently --names server,client --prefix-colors blue,green \"npm run dev -w @music-reco/server\" \"npm run dev -w @music-reco/client\"",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "seed:synthetic": "npm run seed:synthetic -w @music-reco/server",
+    "evaluate": "npm run evaluate -w @music-reco/server",
+    "seed:demo": "npm run seed:demo -w @music-reco/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  }
+}

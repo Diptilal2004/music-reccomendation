@@ -1,0 +1,32 @@
+name: music-reco-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: music_reco
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-music_reco_dev_password}
+      POSTGRES_DB: music_reco
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U music_reco -d music_reco"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      DATABASE_URL: postgresql://music_reco:${POSTGRES_PASSWORD:-music_reco_dev_password}@db:5432/music_reco?schema=public
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (see .env.example)}
+    ports:
+      - "${APP_PORT:-4000}:4000"
+
+volumes:
+  postgres_data:
