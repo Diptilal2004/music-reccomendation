@@ -75,7 +75,7 @@ cp .env.example .env
 ```
 
 `.env` variables: `POSTGRES_USER/PASSWORD/DB/PORT` (compose),
-`DATABASE_URL` (server + Prisma), `PORT` (API, default 4000),
+`DATABASE_URL` (server + Prisma), `PORT` (API, default 8080),
 `JWT_SECRET` (signs auth tokens; required in production).
 
 > If port 5432 is already in use on your machine, change **both**
@@ -130,7 +130,7 @@ npm run dev
 
 The server loads all track feature vectors and the CF neighbour
 table into memory at startup (and rebuilds CF every 5 minutes), then
-listens on port 4000. The client runs on <http://localhost:5173> and
+listens on port 8080. The client runs on <http://localhost:5173> and
 proxies `/api` to the server.
 
 ### Demo accounts (local development only)
@@ -145,7 +145,7 @@ Change or delete these outside local development.
 ## Deployment (Docker)
 
 Production runs **one app container** (Express serving both the API
-and the built React client on port 4000) plus PostgreSQL. The image
+and the built React client on port 8080) plus PostgreSQL. The image
 applies Prisma migrations automatically on startup.
 
 > **Using a managed database** (e.g. Aiven — a `DATABASE_URL` like
@@ -162,8 +162,8 @@ applies Prisma migrations automatically on startup.
 # .env must contain a strong JWT_SECRET (compose fails without it)
 docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml ps        # app + db healthy
-curl http://localhost:4000/api/health               # {"status":"ok"}
-# open http://localhost:4000
+curl http://localhost:8080/api/health               # {"status":"ok"}
+# open http://localhost:8080
 ```
 
 First-time data on a fresh production database — the dataset file is
@@ -184,15 +184,35 @@ Notes:
 
 - Change `JWT_SECRET` and `POSTGRES_PASSWORD` in `.env` before any
   real deployment; the defaults are for local development only.
-- Set `APP_PORT` in `.env` if host port 4000 is taken.
+- Set `APP_PORT` in `.env` if host port 8080 is taken.
 - Updates: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
 - Stop: `docker compose -f docker-compose.prod.yml down`
   (add `-v` only if you also want to wipe the database volume).
 - The same Dockerfile works on any container platform (Render,
   Railway, Fly.io, a VPS): point it at the repo root, set
   `NODE_ENV=production`, `DATABASE_URL`, and `JWT_SECRET`, and expose
-  port 4000. Load the recommender index by importing the dataset into
+  port 8080. Load the recommender index by importing the dataset into
   that database first (see above).
+
+### Client-only on Vercel (API hosted elsewhere)
+
+Deploy the API first (Docker image above, or any container host with
+`DATABASE_URL` + `JWT_SECRET`), then in Vercel import the repo with:
+
+- **Root Directory:** `client`
+- **Framework:** Vite (build `npm run build`, output `dist`)
+- **Environment variable:** `API_ORIGIN` = your API hostname without
+  scheme, e.g. `music-reco-api.onrender.com`
+
+`client/vercel.json` rewrites `/api/*` to `https://$API_ORIGIN/api/*`,
+so the browser only talks to your Vercel origin: **no CORS changes
+are needed**, the httpOnly cookie keeps working with
+`SameSite=Lax`, and no client code changes are required. (The server
+sets `trust proxy` so its auth rate limiter sees real client IPs
+behind the Vercel proxy.) If you ever switch to calling the API
+cross-origin directly instead, you'd additionally need CORS with
+`credentials: true` on the server and `SameSite=None; Secure`
+cookies in production.
 
 ## Testing
 

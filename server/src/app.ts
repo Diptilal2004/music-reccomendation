@@ -19,6 +19,11 @@ import { tracksRouter } from "./routes/tracks.js";
 
 export const app: Express = express();
 
+// Behind a platform proxy (e.g. Vercel rewrites, Render, Railway):
+// trust the first proxy hop so `request.ip` reflects the real
+// client (used by the auth rate limiter) instead of the proxy.
+app.set("trust proxy", 1);
+
 app.use(express.json());
 app.use("/api", healthRouter);
 app.use("/api", authRouter);

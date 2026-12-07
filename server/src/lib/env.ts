@@ -26,7 +26,7 @@ loadLocalEnvFiles();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().positive().default(8080),
   // Optional for now: nothing queries the database yet. It becomes
   // required by Prisma as soon as a service uses the client.
   DATABASE_URL: z.string().min(1).optional(),

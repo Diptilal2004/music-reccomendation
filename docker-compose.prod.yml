@@ -22,11 +22,11 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: production
-      PORT: "4000"
+      PORT: "8080"
       DATABASE_URL: postgresql://music_reco:${POSTGRES_PASSWORD:-music_reco_dev_password}@db:5432/music_reco?schema=public
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set (see .env.example)}
     ports:
-      - "${APP_PORT:-4000}:4000"
+      - "${APP_PORT:-8080}:8080"
 
 volumes:
   postgres_data:

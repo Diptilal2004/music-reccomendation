@@ -4,6 +4,10 @@ import { describe, expect, it } from "vitest";
 import { app } from "../app.js";
 
 describe("GET /api/health", () => {
+  it("trusts one proxy hop so rate limiting sees real client IPs", () => {
+    const trustProxy: unknown = app.get("trust proxy");
+    expect(trustProxy).toBe(1);
+  });
   it("responds 200 with { status: \"ok\" }", async () => {
     const response = await request(app).get("/api/health").expect(200);
 

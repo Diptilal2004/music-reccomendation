@@ -19,7 +19,7 @@ RUN npm run build -w @music-reco/server && npm run build -w @music-reco/client
 FROM node:20-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
-    PORT=4000 \
+    PORT=8080 \
     CLIENT_DIST_PATH=/app/client/dist
 
 COPY package.json package-lock.json ./
@@ -31,7 +31,7 @@ COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/client/dist ./client/dist
 
 USER node
-EXPOSE 4000
+EXPOSE 8080
 
 # Apply migrations, then start. The server also loads the track
 # index + CF neighbours into memory before accepting requests.

@@ -11,7 +11,7 @@ export default defineConfig({
       // Dev only: forward API calls to the Express server so the
       // client can use relative URLs like `/api/health`.
       "/api": {
-        target: "http://localhost:4000",
+        target: "http://localhost:8080",
         changeOrigin: true,
       },
     },

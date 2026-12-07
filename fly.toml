@@ -1,0 +1,19 @@
+# Fly.io deployment config.
+# IMPORTANT: change `app` below to the exact name of your Fly app
+# (the one you added DATABASE_URL to), if it differs.
+app = "music-reco-api"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = false
+  min_machines_running = 1
